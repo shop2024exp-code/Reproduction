@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رحلة التحكم والتكاثر - أ. عمار العوض</title>
+<style>
+:root{
+  --nb:#00f5ff;--np:#bf00ff;--ng:#00ff88;--nk:#ff0088;--ngd:#ffd700;
+  --db:#050510;--dc:#0a0a1f;--dp:#0f0f2e;--tp:#e0e8ff;--ts:#8899cc;
+  --gb:0 0 20px #00f5ff,0 0 40px #00f5ff44;
+  --gp:0 0 20px #bf00ff,0 0 40px #bf00ff44;
+  --gg:0 0 20px #00ff88,0 0 40px #00ff8844;
+  --gd:0 0 15px #ffd700,0 0 30px #ffd70066;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI','Arial',sans-serif;background:var(--db);color:var(--tp);min-height:100vh;overflow-x:hidden;direction:rtl;}
+#bgc{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* الشاشات */
+.scr{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:15px;}
+.scr.on{display:flex;}
+#si{background:radial-gradient(ellipse at center,#0a0a2e 0%,#050510 70%);text-align:center;justify-content:center;}
+
+/* شاشة الترحيب */
+.logo{font-size:clamp(1.6rem,5vw,3rem);font-weight:900;background:linear-gradient(135deg,var(--nb),var(--np));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 25px #00f5ff88);animation:tp 2s ease-in-out infinite;line-height:1.3;}
+@keyframes tp{0%,100%{filter:drop-shadow(0 0 20px #00f5ff88);}50%{filter:drop-shadow(0 0 45px #bf00ffaa);}}
+.sub{font-size:clamp(0.75rem,2vw,0.95rem);color:var(--ts);margin:8px 0 3px;letter-spacing:1.5px;}
+.tch{font-size:clamp(0.82rem,2vw,1rem);color:var(--ngd);text-shadow:var(--gd);margin-bottom:18px;font-weight:bold;}
+.desc{font-size:0.88rem;color:#aabbdd;max-width:560px;margin:0 auto 20px;line-height:1.7;}
+.cst{font-size:1rem;color:var(--ngd);text-shadow:var(--gd);margin-bottom:12px;}
+.cg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.cc{width:105px;background:var(--dc);border:2px solid #333;border-radius:14px;padding:10px 7px;cursor:pointer;transition:all .3s;text-align:center;}
+.cc:hover,.cc.sel{border-color:var(--nb);box-shadow:var(--gb);transform:translateY(-4px) scale(1.04);}
+.ce{font-size:2rem;display:block;margin-bottom:5px;}.cn{font-size:0.78rem;color:var(--nb);font-weight:bold;}
+
+/* أزرار */
+.btn{display:inline-block;padding:11px 28px;border-radius:50px;border:none;cursor:pointer;font-size:.95rem;font-weight:bold;transition:all .3s;font-family:inherit;}
+.bp{background:linear-gradient(135deg,var(--nb),var(--np));color:#fff;box-shadow:var(--gb);}
+.bp:hover{transform:scale(1.05);}
+.bd{background:linear-gradient(135deg,#ff3366,#aa0033);color:#fff;}
+.bgd{background:linear-gradient(135deg,var(--ngd),#cc8800);color:#1a0a00;}
+.bng{background:linear-gradient(135deg,var(--ng),#006644);color:#fff;}
+
+/* خريطة */
+#sm{background:radial-gradient(ellipse at top,#051020 0%,#050510 100%);padding:15px;overflow-y:auto;}
+.mh{text-align:center;margin-bottom:15px;width:100%;}
+.mt{font-size:clamp(1.2rem,3vw,1.8rem);background:linear-gradient(135deg,var(--nb),var(--ngd));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;width:100%;}
+.hi{background:var(--dc);border:1px solid #00f5ff44;border-radius:28px;padding:6px 14px;font-size:.82rem;display:flex;align-items:center;gap:5px;}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;width:100%;max-width:880px;}
+.sn{background:var(--dc);border:2px solid #222;border-radius:16px;padding:15px;cursor:pointer;transition:all .4s;position:relative;overflow:hidden;text-align:center;}
+.sn.u{border-color:var(--nb);}.sn.u:hover{transform:translateY(-4px);box-shadow:var(--gb);border-color:var(--np);}
+.sn.c{border-color:var(--ng);box-shadow:0 0 12px #00ff8844;}.sn.l{opacity:.4;cursor:not-allowed;border-color:#333;}
+.snum{font-size:.72rem;color:var(--ts);margin-bottom:3px;}.si2{font-size:2rem;margin-bottom:7px;display:block;}
+.sname{font-size:.9rem;font-weight:bold;color:var(--nb);margin-bottom:3px;}.sdesc{font-size:.72rem;color:var(--ts);line-height:1.4;}
+.sstars{margin-top:5px;font-size:.95rem;}.lk{position:absolute;top:7px;left:7px;font-size:1rem;}
+
+/* شاشة اللعب */
+#sg2{background:var(--db);padding:8px;overflow-y:auto;justify-content:flex-start;}
+.gh{width:100%;max-width:720px;margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;}
+.gs{font-size:.82rem;color:var(--nb);font-weight:bold;}.gsc{font-size:.95rem;color:var(--ngd);text-shadow:var(--gd);font-weight:bold;}
+.gt{font-size:1.2rem;font-weight:bold;color:var(--nk);font-variant-numeric:tabular-nums;min-width:38px;text-align:center;}
+.gt.w{animation:tw .5s ease infinite;}@keyframes tw{0%,100%{color:var(--nk);}50%{color:#ff6600;transform:scale(1.2);}}
+.bc{width:100%;max-width:720px;margin:0 auto 7px;display:flex;flex-direction:column;gap:4px;}
+.br{display:flex;align-items:center;gap:7px;}.bl{font-size:.7rem;color:var(--ts);min-width:50px;text-align:right;}
+.bt{flex:1;height:10px;background:#1a1a3a;border-radius:10px;overflow:hidden;border:1px solid #333;}
+.bf{height:100%;border-radius:10px;transition:width .5s ease;}
+.bf.h{background:linear-gradient(90deg,#00ff88,#00aa55);box-shadow:0 0 7px #00ff8888;}
+.bf.b2{background:linear-gradient(90deg,#ff3366,#aa0022);box-shadow:0 0 7px #ff336688;}
+.qd{display:flex;gap:4px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;}
+.qdt{width:9px;height:9px;border-radius:50%;background:#333;border:1px solid #555;transition:all .3s;}
+.qdt.a{background:var(--ng);box-shadow:0 0 4px var(--ng);}.qdt.cur{background:var(--nb);box-shadow:0 0 7px var(--nb);animation:dp 1s infinite;}
+.qdt.wr{background:var(--nk);}@keyframes dp{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+
+/* بطاقات */
+.ic{width:100%;max-width:660px;margin:8px auto;background:var(--dp);border:1px solid var(--nb);border-radius:18px;padding:22px;text-align:center;box-shadow:var(--gb);animation:sd .5s ease;}
+@keyframes sd{from{opacity:0;transform:translateY(-25px);}to{opacity:1;transform:translateY(0);}}
+.ii{font-size:3.2rem;display:block;margin-bottom:10px;}.it{font-size:1.3rem;font-weight:bold;color:var(--nb);margin-bottom:7px;}
+.im{font-size:.88rem;color:#aabbdd;line-height:1.7;margin-bottom:13px;}
+.qc{width:100%;max-width:660px;margin:0 auto;background:var(--dp);border:2px solid var(--np);border-radius:16px;padding:18px;box-shadow:var(--gp);animation:su .4s ease;}
+@keyframes su{from{opacity:0;transform:translateY(25px);}to{opacity:1;transform:translateY(0);}}
+.qp{font-size:.75rem;color:var(--ts);margin-bottom:7px;text-align:left;}
+.qb{display:inline-block;padding:2px 10px;border-radius:18px;font-size:.72rem;margin-bottom:9px;font-weight:bold;}
+.qm{background:#0033aa;color:var(--nb);}.qt{background:#003300;color:var(--ng);}.qma{background:#330033;color:var(--np);}.qo{background:#2a1500;color:var(--ngd);}
+.qtx{font-size:clamp(.9rem,2vw,1.1rem);color:#fff;line-height:1.8;margin-bottom:16px;font-weight:500;}
+
+/* MCQ */
+.og{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+@media(max-width:480px){.og{grid-template-columns:1fr;}}
+.ob{background:var(--dc);border:2px solid #333;border-radius:11px;padding:12px 13px;cursor:pointer;transition:all .25s;color:var(--tp);font-size:.88rem;text-align:right;width:100%;font-family:inherit;}
+.ob:hover:not(:disabled){border-color:var(--nb);background:#0a1a3a;box-shadow:0 0 13px #00f5ff44;transform:translateX(2px);}
+.ob.ok{border-color:var(--ng);background:#003322;box-shadow:var(--gg);animation:cp .5s ease;}
+.ob.no{border-color:var(--nk);background:#330011;animation:ws .4s ease;}
+@keyframes cp{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+@keyframes ws{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+/* صح/خطأ */
+.tfg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px;}
+.tfb{padding:20px;border-radius:13px;border:3px solid;font-size:1.2rem;font-weight:bold;cursor:pointer;transition:all .3s;font-family:inherit;}
+.tfb.tr{border-color:var(--ng);color:var(--ng);background:#001a0d;}
+.tfb.fl{border-color:var(--nk);color:var(--nk);background:#1a000d;}
+.tfb:hover:not(:disabled){transform:scale(1.04);}
+
+/* مطابقة - بالسحب والإفلات */
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.mcol{display:flex;flex-direction:column;gap:6px;}
+.mct{font-size:.76rem;color:var(--ngd);text-align:center;margin-bottom:3px;font-weight:bold;}
+.mi{background:var(--dc);border:2px solid #444;border-radius:9px;padding:9px 8px;cursor:grab;transition:all .2s;font-size:.8rem;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;line-height:1.35;user-select:none;}
+.mi:active{cursor:grabbing;}
+.mi.sel{border-color:var(--nb);box-shadow:var(--gb);}
+.mi.mat{border-color:var(--ng);background:#003322;cursor:default;opacity:.8;}
+.mi.wm{border-color:var(--nk);animation:ws .4s ease;}
+.mi.drag-over{border-color:var(--ngd);background:#1a1500;transform:scale(1.03);}
+.mi.dragging{opacity:.4;border-style:dashed;}
+.mi.locked{cursor:default;}
+
+/* ترتيب */
+.ol{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.oi{background:var(--dc);border:2px solid #444;border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:9px;font-size:.86rem;}
+.on{color:var(--np);font-weight:bold;min-width:20px;font-size:.95rem;}
+.omv{display:flex;flex-direction:column;gap:2px;margin-right:auto;}
+.mb{background:none;border:1px solid #555;border-radius:4px;color:#aaa;cursor:pointer;padding:2px 6px;font-size:.72rem;transition:all .2s;font-family:inherit;}
+.mb:hover:not(:disabled){border-color:var(--nb);color:var(--nb);}
+.mb:disabled{opacity:.3;cursor:default;}
+
+/* الزعيم */
+.bb{width:100%;max-width:660px;margin:0 auto;text-align:center;}
+.bt2{font-size:clamp(1rem,2.5vw,1.5rem);color:var(--nk);text-shadow:0 0 18px #ff008888;margin-bottom:10px;animation:bf2 1.5s ease infinite;}
+@keyframes bf2{0%,90%,100%{opacity:1;}92%,96%{opacity:.7;}}
+.bs{font-size:4rem;display:block;margin:0 auto 10px;animation:bfl 2s ease-in-out infinite;filter:drop-shadow(0 0 18px #ff008888);}
+@keyframes bfl{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-10px) rotate(5deg);}}
+.bh2{animation:bha .3s ease!important;}
+@keyframes bha{0%{transform:scale(1);}50%{transform:scale(1.15);filter:drop-shadow(0 0 40px #ff0000);}100%{transform:scale(1);}}
+
+/* تأثيرات */
+.eo{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;pointer-events:none;display:none;align-items:center;justify-content:center;font-size:4.5rem;}
+.eo.ce2{display:flex;background:rgba(0,255,136,.1);animation:ef .8s ease forwards;}
+.eo.we{display:flex;background:rgba(255,0,136,.15);animation:ef .6s ease forwards;}
+@keyframes ef{0%{opacity:1;}100%{opacity:0;}}
+.fp{position:fixed;pointer-events:none;z-index:999;font-size:1.6rem;font-weight:bold;animation:fu 1.2s ease forwards;}
+@keyframes fu{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-90px) scale(1.3);}}
+.cd{position:fixed;top:16%;right:12px;z-index:999;font-size:1.3rem;font-weight:bold;color:var(--ngd);text-shadow:var(--gd);opacity:0;transition:opacity .3s;pointer-events:none;}
+.cd.sh{opacity:1;animation:cbp .4s ease;}
+@keyframes cbp{0%{transform:scale(.5);}60%{transform:scale(1.3);}100%{transform:scale(1);}}
+.fm{text-align:center;font-size:.92rem;padding:8px;border-radius:9px;margin-top:9px;font-weight:bold;opacity:0;transition:opacity .3s;line-height:1.5;}
+.fm.sh{opacity:1;}.fm.ck{color:var(--ng);}.fm.wk{color:var(--nk);}
+@keyframes sk{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,4px);}40%{transform:translate(4px,-4px);}60%{transform:translate(-3px,3px);}80%{transform:translate(3px,-3px);}}
+.shk{animation:sk .4s ease;}
+
+/* نتيجة */
+#sres{background:radial-gradient(ellipse at center,#0f0530 0%,#050510 70%);text-align:center;justify-content:center;}
+.sc2{width:100%;max-width:560px;margin:0 auto;text-align:center;animation:sd .6s ease;}
+.sci{font-size:4rem;display:block;margin-bottom:10px;animation:csp 1s ease;}
+@keyframes csp{0%{transform:scale(0) rotate(-180deg);}100%{transform:scale(1) rotate(0);}}
+.sct{font-size:clamp(1.2rem,3.5vw,1.7rem);font-weight:900;margin-bottom:7px;}
+.sct.ok{color:var(--ng);text-shadow:var(--gg);}
+.sct.fail{color:var(--nk);text-shadow:0 0 20px #ff008888;}
+.rst{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;max-width:360px;margin:13px auto;}
+.rv{background:var(--dc);border:1px solid #333;border-radius:13px;padding:12px;}
+.rvv{font-size:1.5rem;font-weight:bold;color:var(--nb);}.rvl{font-size:.76rem;color:var(--ts);}
+
+/* الإنجازات */
+#sf{background:radial-gradient(ellipse at center,#0a0520 0%,#050510 70%);text-align:center;justify-content:center;}
+.cp{position:fixed;pointer-events:none;z-index:9999;animation:cfl linear forwards;border-radius:3px;}
+@keyframes cfl{0%{transform:translateY(-50px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* شاشة الفشل */
+#sfail{background:radial-gradient(ellipse at center,#1a0010 0%,#050510 70%);text-align:center;justify-content:center;}
+.fail-icon{font-size:5rem;display:block;margin-bottom:15px;animation:failShake 1s ease infinite;}
+@keyframes failShake{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+.fail-title{font-size:clamp(1.4rem,4vw,2rem);font-weight:900;color:var(--nk);text-shadow:0 0 25px #ff008888;margin-bottom:10px;}
+.fail-msg{font-size:.95rem;color:#ffaabb;line-height:1.8;margin-bottom:20px;max-width:500px;}
+.fail-stats{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.fstat{background:var(--dc);border:1px solid #444;border-radius:12px;padding:12px 20px;text-align:center;}
+.fstat-v{font-size:1.8rem;font-weight:bold;}
+.fstat-l{font-size:.75rem;color:var(--ts);}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="eo" id="eo"></div>
+<div class="cd" id="cd"></div>
+
+<!-- شاشة الترحيب -->
+<div class="scr on" id="si">
+  <div class="logo">⚡ رحلة التحكم والتكاثر ⚡</div>
+  <div class="sub">🧬 لعبة مغامرات تعليمية · الفصل الثامن · علوم ثاني متوسط 🧬</div>
+  <div class="tch">📚 إعداد: أ. عمار العوض</div>
+  <div class="desc">ادخل إلى داخل جسم الإنسان في مغامرة خارقة! واجه الزعماء واهزمهم بإجاباتك الصحيحة. تحذير: إذا كانت إجاباتك الخاطئة أكثر من أو تساوي الصحيحة، ستفشل المهمة!</div>
+  <div style="margin-bottom:18px;width:100%;max-width:400px;">
+  <label style="display:block;font-size:.9rem;color:var(--ngd);margin-bottom:6px;font-weight:bold;">✏️ اكتب اسمك:</label>
+  <input id="student-name" type="text" placeholder="اسم الطالب..." 
+    style="width:100%;padding:12px 16px;border-radius:12px;border:2px solid #00f5ff44;background:var(--dc);color:var(--tp);font-size:1rem;font-family:inherit;outline:none;text-align:right;transition:border .3s;"
+    onfocus="this.style.borderColor='var(--nb)'" 
+    onblur="this.style.borderColor='#00f5ff44'"/>
+</div>
+<div class="cst">⚔️ اختر شخصيتك:</div>
+  <div class="cg">
+    <div class="cc sel" onclick="selC(0,this)"><span class="ce">🧑‍🔬</span><div class="cn">العالم الشجاع</div></div>
+    <div class="cc" onclick="selC(1,this)"><span class="ce">🧒</span><div class="cn">المستكشف</div></div>
+    <div class="cc" onclick="selC(2,this)"><span class="ce">🦸</span><div class="cn">بطل العلوم</div></div>
+    <div class="cc" onclick="selC(3,this)"><span class="ce">🧙‍♂️</span><div class="cn">حكيم البيولوجيا</div></div>
+  </div>
+  <button class="btn bp" onclick="startGame()">🚀 ابدأ الرحلة!</button>
+</div>
+
+<!-- خريطة المراحل -->
+<div class="scr" id="sm">
+  <div class="mh">
+    <div class="mt">🗺️ خريطة الرحلة</div>
+    <div style="font-size:.72rem;color:var(--ts);margin-top:3px;">إعداد: أ. عمار العوض · علوم ثاني متوسط · الفصل الثامن</div>
+  </div>
+  <div class="hb">
+    <div class="hi">👤 <span id="mc"></span> <span id="mn"></span></div>
+    <div class="hi">⭐ <span id="ms">0</span> نجمة</div>
+    <div class="hi">💎 <span id="mx">0</span> XP</div>
+    <div class="hi">🏅 <span id="mm">0</span> ميدالية</div>
+  </div>
+  <div class="sg" id="sg"></div>
+  <div style="margin-top:15px;text-align:center;"><button class="btn bgd" onclick="showFinal()">🏆 الإنجازات</button></div>
+</div>
+
+<!-- شاشة اللعب -->
+<div class="scr" id="sg2">
+  <div class="gh">
+    <div>
+      <div class="gs" id="gsn">المرحلة 1</div>
+      <div style="font-size:.7rem;color:var(--ts)" id="gqc">سؤال 1/6</div>
+    </div>
+    <div class="gt" id="gtm">30</div>
+    <div>
+      <div class="gsc">⭐ <span id="gsc2">0</span></div>
+      <div style="font-size:.7rem;color:var(--np)">🔥 Combo x<span id="gcb">1</span></div>
+    </div>
+    <button class="btn bd" style="padding:6px 12px;font-size:.78rem;" onclick="exitMap()">❌ خروج</button>
+  </div>
+  <div class="bc">
+    <div class="br">
+      <div class="bl">❤️ طاقتك</div>
+      <div class="bt"><div class="bf h" id="bh" style="width:100%"></div></div>
+      <div style="font-size:.7rem;color:var(--ng);min-width:28px;" id="bhv">100</div>
+    </div>
+    <div class="br" id="bbr" style="display:none">
+      <div class="bl">💀 الزعيم</div>
+      <div class="bt"><div class="bf b2" id="bb2" style="width:100%"></div></div>
+      <div style="font-size:.7rem;color:var(--nk);min-width:28px;" id="bbv">100</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:15px;margin-bottom:8px;font-size:.78rem;">
+    <span style="color:var(--ng);">✅ صحيح: <span id="g-cor">0</span></span>
+    <span style="color:var(--nk);">❌ خطأ: <span id="g-wr">0</span></span>
+  </div>
+  <div class="qd" id="qdots"></div>
+  <div id="gc" style="width:100%;max-width:660px;margin:0 auto;"></div>
+</div>
+
+<!-- شاشة النتيجة -->
+<div class="scr" id="sres">
+  <div class="sc2">
+    <span class="sci" id="ri">🏆</span>
+    <div class="sct ok" id="rt">أحسنت!</div>
+    <div style="font-size:2.3rem;letter-spacing:7px;margin:10px 0;" id="rstar">⭐⭐⭐</div>
+    <div style="font-size:1.2rem;color:var(--ngd);text-shadow:var(--gd);">نقاطك: <span id="rsc">0</span></div>
+    <div style="margin-top:7px;color:var(--ts);font-size:.85rem;" id="rtm">الوقت: 0 ثانية</div>
+    <div id="result-student" style="margin-top:5px;font-size:.9rem;color:var(--ngd);font-weight:bold;"></div>
+    <div class="rst">
+      <div class="rv"><div class="rvv" id="rcr">0</div><div class="rvl">✅ صحيح</div></div>
+      <div class="rv"><div class="rvv" id="rwr">0</div><div class="rvl">❌ خطأ</div></div>
+      <div class="rv"><div class="rvv" id="rxp">0</div><div class="rvl">💎 XP مكتسب</div></div>
+      <div class="rv"><div class="rvv" id="rac">0%</div><div class="rvl">🎯 الدقة</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+      <button class="btn bp" id="nbtn" onclick="nextStage()">▶️ المرحلة التالية</button>
+      <button class="btn bgd" onclick="showMap()">🗺️ الخريطة</button>
+      <button class="btn" style="background:#333;color:#fff;" onclick="retryStage()">🔄 إعادة</button>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة الفشل -->
+<div class="scr" id="sfail">
+  <div style="max-width:560px;text-align:center;padding:20px;">
+    <span class="fail-icon">💔</span>
+    <div class="fail-title">فشلت المهمة!</div>
+    <div class="fail-msg" id="fail-msg">الإجابات الخاطئة تجاوزت الصحيحة. لا يمكنك التقدم للمرحلة التالية. راجع المادة وحاول مجدداً!</div>
+    <div class="fail-stats">
+      <div class="fstat"><div class="fstat-v" style="color:var(--ng);" id="fail-cor">0</div><div class="fstat-l">✅ صحيح</div></div>
+      <div class="fstat"><div class="fstat-v" style="color:var(--nk);" id="fail-wr">0</div><div class="fstat-l">❌ خطأ</div></div>
+    </div>
+    <div style="margin-bottom:15px;font-size:.8rem;color:var(--ts);">📚 إعداد: أ. عمار العوض · علوم ثاني متوسط</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn bp" onclick="retryStage()">🔄 أعد المحاولة</button>
+      <button class="btn bgd" onclick="showMap()">🗺️ الخريطة</button>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة الإنجازات -->
+<div class="scr" id="sf">
+  <div style="max-width:560px;text-align:center;padding:18px;">
+    <div style="font-size:4.2rem;" id="fi">🏆</div>
+    <div style="font-size:clamp(1.2rem,3.5vw,1.9rem);font-weight:900;background:linear-gradient(135deg,var(--ngd),var(--nb));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:10px 0;" id="ftl">بطل التوازن الحيوي!</div>
+    <div style="font-size:.88rem;color:#aabbdd;line-height:1.7;margin-bottom:16px;" id="fmsg"></div>
+    <div class="rst">
+      <div class="rv"><div class="rvv" id="fst">0</div><div class="rvl">🎮 مراحل مكتملة</div></div>
+      <div class="rv"><div class="rvv" id="fsr">0</div><div class="rvl">⭐ إجمالي النجوم</div></div>
+      <div class="rv"><div class="rvv" id="fxp">0</div><div class="rvl">💎 إجمالي XP</div></div>
+      <div class="rv"><div class="rvv" id="fmd">0</div><div class="rvl">🏅 ميداليات</div></div>
+    </div>
+    <div id="fmed" style="margin:13px 0;font-size:1.9rem;letter-spacing:4px;"></div>
+    <div style="font-size:.72rem;color:var(--ts);margin-bottom:16px;">📚 إعداد: أ. عمار العوض · علوم ثاني متوسط · الفصل الثامن</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn bp" onclick="showMap()">🗺️ العودة للخريطة</button>
+      <button class="btn bgd" onclick="resetGame()">🔄 لعبة جديدة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   دوال المساعدة
+   ===================================================== */
+function shuf(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [b[i],b[j]]=[b[j],b[i]];
+  }
+  return b;
+}
+
+// خلط خيارات MCQ مع تتبع الإجابة الصحيحة
+function shufMCQ(q){
+  const pairs=q.op.map((o,i)=>({o,ic:i===q.cr}));
+  const s=shuf(pairs);
+  return{...q, op:s.map(x=>x.o), cr:s.findIndex(x=>x.ic)};
+}
+
+// خلط أزواج المطابقة
+function shufMatch(q){
+  return{...q, pairs:shuf(q.pairs)};
+}
+
+/* =====================================================
+   بيانات الأسئلة - مبنية من أوراق عمل أ. عمار العوض
+   ===================================================== */
+const STAGES=[
+  // المرحلة 1: أجهزة التنظيم والهرمونات
+  {id:0, name:"بوابة التنظيم", icon:"🚪",
+   desc:"أجهزة التنظيم والسيطرة في جسم الإنسان",
+   mission:"مهمتك: تعلّم الفرق بين الغدد الصماء والخارجية، وما هي الهرمونات!",
+   boss:{name:"حارس البوابة",emoji:"👾",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"الجهاز الذي يُرسل سيالات عصبية سريعة من الدماغ ويُميّز الاستجابة بسرعة عالية هو:",
+     op:["الجهاز الهضمي","جهاز الغدد الصماء","الجهاز العصبي","الجهاز التنفسي"],
+     cr:2, ex:"الجهاز العصبي يُرسل سيالات عصبية سريعة من الدماغ للأنسجة ويُميّز الاستجابة بالسرعة العالية"},
+    {t:"mcq",
+     tx:"الغدد الصماء تختلف عن الغدد خارجية الإفراز في أنها:",
+     op:["لها قنوات إفراز خاصة","تُفرز مواد هضمية فقط","تعمل فقط أثناء النوم","تصُبّ إفرازاتها مباشرةً في الدم بدون قنوات"],
+     cr:3, ex:"الغدد الصماء تصُبّ إفرازاتها مباشرةً في الدم بدون قنوات، بينما الغدد الخارجية لها قنوات"},
+    {t:"tf",
+     tx:"الغدد العرقية واللعابية من أمثلة الغدد الصماء",
+     cr:false, ex:"خطأ! الغدد العرقية واللعابية غدد خارجية الإفراز (لها قنوات). أمثلة الغدد الصماء: النخامية، الدرقية، الكظرية"},
+    {t:"mcq",
+     tx:"الهرمونات هي:",
+     op:["ألياف عصبية ناقلة للإشارات","خلايا دم حمراء متخصصة","مواد كيميائية تنتج من الغدد الصماء وتُصَبّ في الدم لتؤثر في أعضاء مستهدفة","أنزيمات هضمية تُفرز في المعدة"],
+     cr:2, ex:"الهرمونات مواد كيميائية تنتج من الغدد الصماء وتُصَبّ في الدم مباشرةً وتؤثر في أعضاء مستهدفة"},
+    {t:"mcq",
+     tx:"من وظائف جهاز الغدد الصماء:",
+     op:["نقل الأكسجين في الدم فقط","التكيف مع حالات الضغط النفسي وتنسيق عمل جهاز الدوران والهضم","هضم الطعام وامتصاصه فقط","توليد الطاقة الحرارية للجسم"],
+     cr:1, ex:"من وظائف الغدد الصماء: التكيف مع الضغط النفسي، وتنسيق عمل جهاز الدوران والهضم والامتصاص"},
+    {t:"tf",
+     tx:"نظام التغذية الراجعة السلبي هو حلقة مغلقة تُنظّم مستوى الهرمونات في الدم تلقائياً",
+     cr:true, ex:"صحيح! نظام التغذية الراجعة السلبي حلقة مغلقة تُنظّم مستوى الهرمونات في الدم تلقائياً"}
+   ]},
+
+  // المرحلة 2: الغدد الصماء وأسماؤها
+  {id:1, name:"برج الغدد الصماء", icon:"🧠",
+   desc:"تعرّف على أسماء الغدد الصماء ووظيفة كل غدة",
+   mission:"مهمتك: تعلّم أسماء الغدد الصماء ووظيفة كل واحدة منها!",
+   boss:{name:"فوضى الغدد",emoji:"🌀",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"أيُّ الغدد تُعتبر أهم الغدد الصماء وتسيطر على معظم النشاطات الحيوية والغدد الأخرى والنمو والتكاثر؟",
+     op:["الغدة الكظرية","الغدة الدرقية","الغدة الصنوبرية","الغدة النخامية"],
+     cr:3, ex:"الغدة النخامية هي أهم الغدد الصماء لأنها تسيطر على معظم النشاطات الحيوية ونشاطات الغدد الأخرى والنمو والتكاثر"},
+    {t:"mcq",
+     tx:"الغدة التي تُنتج هرمون الميلاتونين الذي ينظم نمط النوم والاستيقاظ لدى الإنسان هي:",
+     op:["الغدة الكظرية","الغدة الدرقية","الغدة الصنوبرية","البنكرياس"],
+     cr:2, ex:"الغدة الصنوبرية تُنتج هرمون الميلاتونين الذي ينظم نمط النوم والاستيقاظ"},
+    {t:"match",
+     tx:"طابق بين كل غدة ووظيفتها: (اضغط عنصراً من العمود الأول ثم المقابل له في الثاني)",
+     pairs:[
+      {r:"الغدة الكظرية", l:"تكيف الجسم مع الحالات الطارئة والمحافظة على مستوى السكر"},
+      {r:"البنكرياس (جزر لانجرهانز)", l:"تنظيم مستوى السكر في الدم"},
+      {r:"الغدة الزعترية", l:"تحفز تصنيع خلايا تقاوم الالتهاب"}
+     ],
+     ex:"كل غدة لها دور محدد: الكظرية للطوارئ، البنكرياس للسكر، الزعترية للمناعة"},
+    {t:"mcq",
+     tx:"الغدة التي تقع خلف الغدة الدرقية (عددها 4) وتنظم مستوى أيونات الكالسيوم وضرورية لانقباض العضلات هي:",
+     op:["الغدة الصنوبرية","الغدة الكظرية","الغدد الجار درقية","الغدة الزعترية"],
+     cr:2, ex:"الغدد الجار درقية (4 غدد) خلف الغدة الدرقية تنظم مستوى الكالسيوم وضرورية لانقباض العضلات ونقل السيالات العصبية"},
+    {t:"tf",
+     tx:"الخصيتان في الذكور تُنتجان هرمون التستوستيرون ولهما دور في إنتاج الحيوانات المنوية والتحكم في الصفات الجنسية",
+     cr:true, ex:"صحيح! الخصيتان عضوا التكاثر في الذكور وتُنتجان التستوستيرون والحيوانات المنوية"},
+    {t:"mcq",
+     tx:"المبيضان يُنتجان الهرمونات الجنسية الأنثوية وهي:",
+     op:["الأنسولين والجلوكاجون","التستوستيرون والأدرينالين","الثيروكسين والكالسيتونين","الإستروجين والبروجستيرون"],
+     cr:3, ex:"المبيضان يُنتجان الإستروجين والبروجستيرون اللذان ينظمان الدورة التكاثرية والصفات الجنسية الأنثوية"}
+   ]},
+
+  // المرحلة 3: الغدة الدرقية
+  {id:2, name:"وادي الدرقية", icon:"🦋",
+   desc:"الغدة الدرقية ووظيفتها والدراق",
+   mission:"مهمتك: أعد التوازن للغدة الدرقية التي تتحكم في معدل الأيض!",
+   boss:{name:"وحش الدرقية",emoji:"🦠",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"أين تقع الغدة الدرقية في جسم الإنسان؟",
+     op:["فوق الكليتين مباشرة","في الصدر داخل القفص الصدري","في البطن خلف المعدة","تقع تحت البلعوم وتنظم عمليات الأيض"],
+     cr:3, ex:"الغدة الدرقية تقع تحت البلعوم في مقدمة الرقبة وتشبه شكل الفراشة"},
+    {t:"mcq",
+     tx:"ما وظيفة الغدة الدرقية؟",
+     op:["إنتاج خلايا الدم الحمراء","التحكم في ضربات القلب مباشرة","تنظيم عمليات الأيض والتحكم في ترسيب أيونات الكالسيوم في العظام وتعزيز نمو الجهاز العصبي","تنظيم مستوى السكر في الدم فقط"],
+     cr:2, ex:"الغدة الدرقية تنظم الأيض وتتحكم في ترسيب الكالسيوم في العظام وتعزز نمو الجهاز العصبي"},
+    {t:"tf",
+     tx:"نقص اليود في الغذاء يؤدي إلى تضخم الغدة الدرقية",
+     
+     cr:true, ex:"صحيح! نقص اليود يجعل الغدة الدرقية تتضخم محاولةً تعويض النقص، ويظهر كتورم واضح في الرقبة يسمى الدراق"},
+    {t:"match",
+     tx:"طابق بين كل غدة ووظيفتها: (اضغط عنصراً من العمود الأول ثم المقابل له في الثاني)",
+     pairs:[
+      {r:"الغدة الدرقية", l:"تنظيم عمليات الأيض وترسيب الكالسيوم في العظام"},
+      {r:"الغدة الكظرية", l:"تكيف الجسم مع الحالات الطارئة والضغوط"},
+      {r:"الغدة الصنوبرية", l:"تنظيم نمط النوم والاستيقاظ"}
+     ],
+     ex:"كل غدة لها وظيفة محددة: الدرقية للأيض، الكظرية للطوارئ، الصنوبرية للنوم"}
+   ]},
+
+  // المرحلة 4: البنكرياس والكظرية
+  {id:3, name:"مختبر السكر والطوارئ", icon:"⚗️",
+   desc:"البنكرياس والغدة الكظرية",
+   mission:"مهمتك: أصلح نظام البنكرياس والكظرية للتحكم في السكر والطوارئ!",
+   boss:{name:"سيد السكري",emoji:"🍬",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"جُزر لانجرهانز في البنكرياس تُفرز هرمونين أساسيين هما:",
+     op:["الثيروكسين والكالسيتونين","الإستروجين والبروجستيرون","الأدرينالين والكورتيزول","الأنسولين والجلوكاجون"],
+     cr:3, ex:"جزر لانجرهانز تُفرز الأنسولين (يخفض السكر) والجلوكاجون (يرفع السكر)"},
+    {t:"tf",
+     tx:"الأنسولين يرفع مستوى الجلوكوز في الدم",
+     cr:false, ex:"خطأ! الأنسولين يُخفّض مستوى الجلوكوز في الدم، أما الجلوكاجون فهو الذي يرفعه"},
+    {t:"mcq",
+     tx:"عند ارتفاع مستوى السكر في الدم يحدث التالي:",
+     op:["يُفرز الأنسولين لتخفيضه إلى المستوى الطبيعي","تتوقف الغدة الكظرية عن العمل","يُفرز الجلوكاجون لرفعه أكثر","يُفرز الثيروكسين للتعامل معه"],
+     cr:0, ex:"عند ارتفاع السكر تُفرز جزر لانجرهانز الأنسولين لتخفيضه (مثال على التغذية الراجعة السلبية)"},
+    {t:"mcq",
+     tx:"أين تقع الغدتان الكظريتان في جسم الإنسان؟",
+     op:["في الصدر بجانب القلب","في الرقبة تحت الغدة الدرقية","فوق الكليتين مباشرة","تحت الكليتين"],
+     cr:2, ex:"الغدتان الكظريتان تقعان فوق الكليتين مباشرة، ولهذا سُميتا 'كظريتين'"},
+    {t:"mcq",
+     tx:"الغدة الكظرية لها دور في:",
+     op:["إنتاج الحيوانات المنوية فقط","تنظيم نمط النوم فقط","تصنيع الثيروكسين","تكيف الجسم مع الحالات الطارئة والمحافظة على مستوى السكر في الدم"],
+     cr:3, ex:"الغدة الكظرية تُفرز هرمونات للتكيف مع الحالات الطارئة (الأدرينالين) والمحافظة على سكر الدم (الكورتيزول)"},
+    {t:"order",
+     tx:"رتّب ما يحدث عند ارتفاع مستوى السكر في الدم:",
+     items:["يرتفع مستوى السكر في الدم","تُفرز جزر لانجرهانز هرمون الأنسولين","تمتص الخلايا الجلوكوز من الدم","ينخفض مستوى السكر إلى المستوى الطبيعي"],
+     correct:[0,1,2,3],
+     ex:"يرتفع السكر ← يُفرز الأنسولين ← تمتص الخلايا الجلوكوز ← ينخفض السكر (التغذية الراجعة السلبية)"}
+   ]},
+
+  // المرحلة 5: الجهاز التناسلي الذكري
+  {id:4, name:"عالم التكاثر الذكري", icon:"🔬",
+   desc:"الجهاز التناسلي الذكري والحيوانات المنوية",
+   mission:"مهمتك: تعرّف على مكونات الجهاز التناسلي الذكري!",
+   boss:{name:"حاجز التكاثر",emoji:"🛡️",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"الأعضاء الداخلية للجهاز التناسلي الذكري تشمل:",
+     op:["المبيض وقناة البيض","الرحم وعنق الرحم","القضيب والصفن","القناة المنوية والحويصلة المنوية وغدة البروستات"],
+     cr:3, ex:"الأعضاء الداخلية للجهاز الذكري: القناة المنوية، الحويصلة المنوية، غدة البروستات"},
+    {t:"tf",
+     tx:"الخصيتان تقعان خارج تجويف الجسم في الصفن لأن إنتاج الحيوانات المنوية يحتاج درجة حرارة أقل من حرارة الجسم",
+     cr:true, ex:"صحيح! الخصيتان في الصفن خارج الجسم لأن إنتاج الحيوانات المنوية يحتاج درجة حرارة أقل قليلاً من حرارة الجسم"},
+    {t:"mcq",
+     tx:"الحيوان المنوي يتكون من:",
+     op:["نواة فقط بدون غشاء","جسم كروي بلا أجزاء","رأس فقط يحتوي على المادة الوراثية","رأس وذيل، والرأس يحتوي على المادة الوراثية في النواة"],
+     cr:3, ex:"الحيوان المنوي يتكون من رأس (يحتوي المادة الوراثية في النواة) وذيل (للحركة)"},
+    {t:"mcq",
+     tx:"ما وظيفة الحويصلة المنوية؟",
+     op:["إنتاج الحيوانات المنوية","تخزين البول","تنظيم الهرمونات الذكرية","توفير سائل للحيوانات المنوية يزودها بمصدر الطاقة ويساعدها على الحركة"],
+     cr:3, ex:"الحويصلة المنوية توفر سائلاً يُزود الحيوانات المنوية بالطاقة ويساعدها على الحركة"},
+    {t:"mcq",
+     tx:"السائل المنوي هو:",
+     op:["هرمون يُفرزه البنكرياس","مادة وراثية فقط","نوع من الأنزيمات الهضمية","خليط من الحيوانات المنوية والسائل الذي تُنتجه الحويصلة المنوية وغدة البروستات"],
+     cr:3, ex:"السائل المنوي خليط من الحيوانات المنوية والسائل الذي تُنتجه الحويصلة المنوية وغدة البروستات"},
+    {t:"tf",
+     tx:"يخرج البول والسائل المنوي عبر قناة الإحليل نفسها ويختلطان معاً",
+     cr:false, ex:"خطأ! يخرجان عبر قناة الإحليل نفسها لكنهما لا يختلطان بسبب وجود عضلة صمامية تمنع الاختلاط"}
+   ]},
+
+  // المرحلة 6: الجهاز التناسلي الأنثوي
+  {id:5, name:"مدينة التكاثر الأنثوي", icon:"🌸",
+   desc:"الجهاز التناسلي الأنثوي والدورة الشهرية",
+   mission:"مهمتك: تعلّم مكونات الجهاز التناسلي الأنثوي والدورة الشهرية!",
+   boss:{name:"أمير الهرمونات",emoji:"👑",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"المبيضان هما الأعضاء الجنسية الأنثوية وينتجان:",
+     op:["حيوانات منوية بشكل مستمر","هرمون التستوستيرون والأدرينالين","هرمون الأنسولين والجلوكاجون","بويضة واحدة في الشهر بالتناوب بين المبيضين"],
+     cr:3, ex:"المبيضان ينتجان بويضة واحدة في الشهر بالتناوب، وينتجان هرمونات الإستروجين والبروجستيرون"},
+    {t:"match",
+     tx:"طابق بين المصطلح وتعريفه الصحيح:",
+     pairs:[
+      {r:"الإباضة", l:"عملية تنضج خلالها البويضة كل شهر لتخرج من المبيض إلى قناة البيض"},
+      {r:"الدورة الشهرية", l:"التغيرات الشهرية في الجهاز التناسلي الأنثوي ومدتها 28 يوماً"},
+      {r:"الحيض", l:"تدفق الدم مرة كل شهر بسبب تحطم خلايا زادت سماكة جدار الرحم"}
+     ],
+     ex:"مصطلحات أساسية في دراسة الجهاز التناسلي الأنثوي والدورة الشهرية"},
+    {t:"mcq",
+     tx:"متى تحدث عملية الإباضة في الدورة الشهرية؟",
+     op:["في اليوم السابع","في اليوم الأول","في اليوم الأخير","بعد 14 يوماً من بدء الدورة الشهرية"],
+     cr:3, ex:"تحدث عملية الإباضة بعد 14 يوماً من بدء الدورة الشهرية"},
+    {t:"tf",
+     tx:"مرحلة انقطاع الطمث هي توقف الإباضة والدورة الشهرية عند المرأة نهائياً",
+     cr:true, ex:"صحيح! انقطاع الطمث (سن اليأس) هو توقف الإباضة والدورة الشهرية عند المرأة نهائياً"},
+    {t:"mcq",
+     tx:"متى يحصل تمزق بطانة الرحم (الحيض)؟",
+     op:["عند حدوث الإخصاب","في بداية الحمل","بعد الإباضة مباشرة","عندما لا تُلقَّح البويضة فتتحطم خلايا سماكة جدار الرحم وتخرج مع الدم"],
+     cr:3, ex:"الحيض يحدث عندما لا تُلقَّح البويضة فتتحطم الخلايا الزائدة في جدار الرحم"},
+    {t:"mcq",
+     tx:"الطور الأول من الدورة الشهرية هو:",
+     op:["طور الحماية واستمرار زيادة سُمك الرحم","طور الإباضة والتلقيح","الطور الذي تزداد فيه الهرمونات من سمك الرحم وتحدث الإباضة","طور الحيض الذي يتدفق فيه الدم وتتحطم خلايا جدار الرحم"],
+     cr:3, ex:"الطور الأول: الحيض. الطور الثاني: زيادة سُمك الرحم والإباضة. الطور الثالث: الرحم جاهز لحماية الجنين"}
+   ]},
+
+  // المرحلة 7: الإخصاب والحمل
+  {id:6, name:"رحلة الإخصاب والحمل", icon:"🥚",
+   desc:"الإخصاب ومراحل تطور الجنين",
+   mission:"مهمتك: تتبع رحلة الإخصاب من الزيجوت حتى الولادة!",
+   boss:{name:"عقبة التطور",emoji:"🌱",hp:100},
+   qs:[
+    {t:"mcq",
+     tx:"أين يحدث الإخصاب (اتحاد الحيوان المنوي مع البويضة) عادةً في جسم المرأة؟",
+     op:["في المبيض","في الرحم مباشرة","في عنق الرحم","في قناة فالوب (قناة البيض)"],
+     cr:3, ex:"الإخصاب يحدث في قناة فالوب (قناة البيض) عادةً"},
+    {t:"tf",
+     tx:"الزيجوت (البويضة المخصبة) هي خلية ناتجة عن اتحاد الحيوان المنوي مع البويضة",
+     cr:true, ex:"صحيح! الزيجوت هو أول خلية تتكون عند الإخصاب"},
+    {t:"tf",
+     tx:"دم الأم يختلط بدم الجنين مباشرةً لنقل المواد الغذائية والأكسجين عبر المشيمة",
+     cr:false, ex:"خطأ! دم الأم لا يختلط بدم الجنين مباشرةً، بل تنتقل المواد الغذائية والأكسجين عبر المشيمة بدون اختلاط"},
+    {t:"mcq",
+     tx:"تتراوح فترة الحمل في الإنسان حوالي:",
+     op:["20-25 أسبوعاً","48-49 أسبوعاً","30-35 أسبوعاً","38-39 أسبوعاً"],
+     cr:3, ex:"فترة الحمل الطبيعية في الإنسان من 38-39 أسبوعاً"},
+    {t:"mcq",
+     tx:"خلال أي فترة تتشكل الأعضاء الرئيسة في الجنين ويبدأ القلب ينبض؟",
+     op:["الشهر الخامس والسادس","الشهر السابع والثامن","الأسبوع الأخير قبل الولادة","خلال أول شهرين من الحمل"],
+     cr:3, ex:"خلال أول شهرين من الحمل تتشكل الأعضاء الرئيسة في الجنين ويبدأ القلب ينبض"},
+    {t:"order",
+     tx:"رتّب مراحل الحمل بالترتيب الصحيح:",
+     items:["إخصاب البويضة في قناة فالوب وتكوين الزيجوت","التصاق البويضة المخصبة بجدار الرحم","تكوّن أعضاء الجنين الرئيسية وبدء نبض القلب","اكتمال نمو الجنين والولادة"],
+     correct:[0,1,2,3],
+     ex:"الإخصاب في قناة فالوب ← الالتصاق بجدار الرحم ← تكوّن الأعضاء ← الولادة"}
+   ]},
+
+  // المرحلة 8: المعركة النهائية
+  {id:7, name:"المعركة النهائية", icon:"⚔️",
+   desc:"اهزم سيد اضطراب الهرمونات!",
+   mission:"مهمتك الأخيرة: راجع كل ما تعلمته واهزم الزعيم الأكبر!",
+   boss:{name:"سيد اضطراب الهرمونات",emoji:"💀",hp:150},
+   isFinal:true,
+   qs:[
+    {t:"mcq",
+     tx:"ما الفرق بين الغدد الصماء والغدد خارجية الإفراز؟",
+     op:["لا فرق بينهما إطلاقاً","الصماء أكبر حجماً دائماً","الخارجية تُفرز في الدم والصماء لها قنوات","الصماء تُفرز مباشرةً في الدم بلا قنوات، والخارجية لها قنوات إفراز"],
+     cr:3, ex:"الغدد الصماء تُفرز مباشرةً في الدم (بلا قنوات)، والغدد الخارجية لها قنوات تصُبّ فيها إفرازاتها"},
+    {t:"mcq",
+     tx:"لماذا تُعتبر الغدة النخامية أهم الغدد الصماء؟",
+     op:["لأنها الأكبر حجماً في الجسم","لأنها تُنتج هرمون الأنسولين","لأنها تقع في البطن","لأنها تسيطر على معظم النشاطات الحيوية ونشاطات الغدد الأخرى والنمو والتكاثر"],
+     cr:3, ex:"الغدة النخامية أهم الغدد الصماء لأنها تسيطر على الغدد الأخرى والنمو والتكاثر والنشاطات الحيوية"},
+    {t:"tf",
+     tx:"التوائم المتماثلة تنتج عن انقسام بويضة واحدة مخصبة إلى جزأين فتكون مادتها الوراثية متطابقة تماماً",
+     cr:true, ex:"صحيح! التوائم المتماثلة من بويضة واحدة مخصبة انقسمت، لذا مادتها الوراثية متطابقة"},
+    {t:"match",
+     tx:"طابق بين كل غدة وهرمونها الرئيسي:",
+     pairs:[
+      {r:"الغدة النخامية", l:"هرمون النمو (يسيطر على الغدد الأخرى)"},
+      {r:"الغدة الدرقية", l:"الثيروكسين (ينظم الأيض والكالسيوم)"},
+      {r:"البنكرياس", l:"الأنسولين والجلوكاجون (ينظمان سكر الدم)"}
+     ],
+     ex:"كل غدة لها هرموناتها المميزة ووظائفها المحددة"},
+    {t:"mcq",
+     tx:"الكيس الأمنيوني (الرهلي) الذي يتشكل حول الجنين من الأسبوع الثالث يعمل كـ:",
+     op:["مُنتج لهرمونات الحمل","مُحدّد لجنس الجنين","ناقل مباشر للأكسجين من الأم","وسادة حماية للجنين ويخزن المواد الغذائية والفضلات"],
+     cr:3, ex:"الكيس الأمنيوني (الرهلي) غشاء رقيق يعمل كوسادة للجنين ويخزن المواد الغذائية والفضلات"},
+    {t:"mcq",
+     tx:"مرحلة البلوغ الجنسي تبدأ عند الإناث من عمر:",
+     op:["5-7 سنوات","18-20 سنة","20-25 سنة","9-13 عاماً"],
+     cr:3, ex:"مرحلة البلوغ الجنسي عند الإناث تبدأ من 9-13 عاماً"}
+   ]}
+];
+
+/* =====================================================
+   حالة اللعبة
+   ===================================================== */
+const G={
+  studentName:"",
+  char:{emoji:"🧑‍🔬",name:"العالم الشجاع"},
+  xp:0, stars:0, medals:0,
+  prog:Array(8).fill(null).map(()=>({u:false,c:false,s:0,sc:0})),
+  sid:0, qi:0, hp:100, bhp:100,
+  sc:0, cb:1, cor:0, wr:0, sxp:0,
+  tv:30, ti:null, st:0, qd:[],
+  sqs:[], bqs:[], bqi:0,
+  sRK:null, sLK:null, mps:[], ma:0,
+  oi:[], dragSrcIdx:null
+};
+G.prog[0].u=true;
+
+const CHARS=[
+  {emoji:"🧑‍🔬",name:"العالم الشجاع"},
+  {emoji:"🧒",name:"المستكشف"},
+  {emoji:"🦸",name:"بطل العلوم"},
+  {emoji:"🧙‍♂️",name:"حكيم البيولوجيا"}
+];
+
+/* =====================================================
+   خلفية متحركة
+   ===================================================== */
+(function(){
+  const cv=document.getElementById('bgc'),ctx=cv.getContext('2d');
+  let ps=[];
+  function rz(){cv.width=innerWidth;cv.height=innerHeight;}
+  rz();addEventListener('resize',rz);
+  for(let i=0;i<65;i++)ps.push({
+    x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:Math.random()*2+.5,
+    dx:(Math.random()-.5)*.4,dy:(Math.random()-.5)*.4,
+    c:['#00f5ff','#bf00ff','#00ff88','#ffd700'][Math.floor(Math.random()*4)],
+    a:Math.random()*.6+.2
+  });
+  function an(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='rgba(0,245,255,.02)';ctx.lineWidth=1;
+    for(let x=0;x<cv.width;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke();}
+    for(let y=0;y<cv.height;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke();}
+    ps.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill();ctx.globalAlpha=1;
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.x<0||p.x>cv.width)p.dx*=-1;
+      if(p.y<0||p.y>cv.height)p.dy*=-1;
+    });
+    requestAnimationFrame(an);
+  }
+  an();
+})();
+
+/* =====================================================
+   التنقل بين الشاشات
+   ===================================================== */
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function selC(i,el){
+  document.querySelectorAll('.cc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  G.char=CHARS[i];
+}
+function startGame(){
+  const nameEl=document.getElementById('student-name');
+  if(nameEl&&nameEl.value.trim()){G.studentName=nameEl.value.trim();}
+  loadP();showMap();
+}
+function showMap(){updHUD();renderGrid();show('sm');}
+function exitMap(){stopT();showMap();}
+
+function updHUD(){
+  document.getElementById('mc').textContent=G.char.emoji;
+  document.getElementById('mn').textContent=G.studentName||(G.char.name);
+  document.getElementById('ms').textContent=G.stars;
+  document.getElementById('mx').textContent=G.xp;
+  document.getElementById('mm').textContent=G.medals;
+}
+
+function renderGrid(){
+  const g=document.getElementById('sg');g.innerHTML='';
+  STAGES.forEach((st,i)=>{
+    const p=G.prog[i],d=document.createElement('div');
+    d.className='sn '+(p.u?(p.c?'c':'u'):'l');
+    const sr=p.s?'⭐'.repeat(p.s)+'☆'.repeat(3-p.s):'☆☆☆';
+    d.innerHTML=(p.u?'':'<div class="lk">🔒</div>')+
+      '<div class="snum">المرحلة '+(i+1)+'</div>'+
+      '<span class="si2">'+st.icon+'</span>'+
+      '<div class="sname">'+st.name+'</div>'+
+      '<div class="sdesc">'+st.desc+'</div>'+
+      '<div class="sstars">'+sr+'</div>'+
+      (p.c?'<div style="color:var(--ng);font-size:.7rem;margin-top:3px;">✅ مكتملة</div>':'');
+    if(p.u)d.onclick=()=>enterStage(i);
+    g.appendChild(d);
+  });
+}
+
+/* =====================================================
+   دخول المرحلة
+   ===================================================== */
+function enterStage(sid){
+  G.sid=sid;G.qi=0;G.hp=100;G.bhp=100;
+  G.sc=0;G.cb=1;G.cor=0;G.wr=0;G.sxp=0;
+  G.st=Date.now();G.qd=[];
+  // خلط الأسئلة مع الحفاظ على الإجابات الصحيحة
+  G.sqs=STAGES[sid].qs.map(q=>{
+    if(q.t==='mcq')return shufMCQ(q);
+    if(q.t==='match')return shufMatch(q);
+    return{...q};
+  });
+  const raw=STAGES[sid];
+  document.getElementById('gsn').textContent=raw.icon+' '+raw.name;
+  document.getElementById('gsc2').textContent='0';
+  document.getElementById('gcb').textContent='1';
+  document.getElementById('gtm').textContent='30';
+  document.getElementById('g-cor').textContent='0';
+  document.getElementById('g-wr').textContent='0';
+  document.getElementById('bbr').style.display='none';
+  updHP(100);
+  show('sg2');
+  playStageEntry();
+  showIntro(raw);
+}
+
+function showIntro(st){
+  document.getElementById('gc').innerHTML=
+    '<div class="ic">'+
+    '<span class="ii">'+st.icon+'</span>'+
+    '<div class="it">'+st.name+'</div>'+
+    '<div class="im">'+st.mission+'</div>'+
+    '<div style="background:#1a0a00;border:1px solid var(--ngd);border-radius:10px;padding:10px;margin-bottom:12px;font-size:.82rem;color:#ffcc88;">'+
+    '⚠️ تحذير: إذا كانت إجاباتك الخاطئة أكثر من أو تساوي الصحيحة ستفشل المهمة!</div>'+
+    '<button class="btn bp" onclick="startQs()">▶️ ابدأ التحدي!</button>'+
+    '</div>';
+  document.getElementById('qdots').innerHTML='';
+  document.getElementById('bbr').style.display='none';
+}
+
+function startQs(){
+  const qs=G.sqs,d=document.getElementById('qdots');
+  d.innerHTML='';
+  qs.forEach((_,i)=>{
+    const dot=document.createElement('div');
+    dot.className='qdt'+(i===0?' cur':'');
+    dot.id='d'+i;
+    d.appendChild(dot);
+    G.qd.push('p');
+  });
+  G.qi=0;renderQ();
+}
+
+/* =====================================================
+   عرض السؤال
+   ===================================================== */
+function renderQ(){
+  if(G.qi>=G.sqs.length){showBoss();return;}
+  const q=G.sqs[G.qi],total=G.sqs.length;
+  document.getElementById('gqc').textContent='سؤال '+(G.qi+1)+'/'+total;
+  // تحديث نقاط التقدم
+  for(let i=0;i<total;i++){
+    const dot=document.getElementById('d'+i);
+    if(!dot)continue;
+    dot.className='qdt';
+    if(i<G.qi)dot.classList.add(G.qd[i]==='c'?'a':'wr');
+    else if(i===G.qi)dot.classList.add('cur');
+  }
+  if(q.t==='mcq')renderMCQ(q,total);
+  else if(q.t==='tf')renderTF(q,total);
+  else if(q.t==='match')renderMQ(q,total);
+  else if(q.t==='order')renderOQ(q,total);
+}
+
+function mkHeader(q,total,typeLabel,typeCls){
+  return '<div class="qc">'+
+    '<div class="qp">سؤال '+(G.qi+1)+' من '+total+'</div>'+
+    '<span class="qb '+typeCls+'">'+typeLabel+'</span>'+
+    '<div class="qtx">'+q.tx+'</div>';
+}
+
+function renderMCQ(q,total){
+  let h=mkHeader(q,total,'🎯 اختيار من متعدد','qm')+
+    '<div class="og">';
+  q.op.forEach((o,i)=>{
+    h+='<button class="ob" id="o'+i+'" onclick="ansMCQ('+i+')">'+o+'</button>';
+  });
+  h+='</div><div class="fm" id="fm"></div></div>';
+  document.getElementById('gc').innerHTML=h;
+  startT(30);
+}
+
+function renderTF(q,total){
+  const h=mkHeader(q,total,'✅ صح أم خطأ','qt')+
+    '<div class="tfg">'+
+    '<button class="tfb tr" id="tt" onclick="ansTF(true)">✅ صحيح</button>'+
+    '<button class="tfb fl" id="tf2" onclick="ansTF(false)">❌ خطأ</button>'+
+    '</div><div class="fm" id="fm"></div></div>';
+  document.getElementById('gc').innerHTML=h;
+  startT(25);
+}
+
+/* ---- مطابقة بالسحب والإفلات + اللمس ---- */
+function hid(s){
+  let h=5381;
+  for(let i=0;i<s.length;i++)h=((h<<5)+h)+s.charCodeAt(i);
+  return 'id'+(Math.abs(h)%1000000);
+}
+
+function renderMQ(q,total){
+  G.sRK=null;G.sLK=null;G.mps=q.pairs;G.ma=0;
+  // خلط الجانبين بشكل مستقل
+  const ri=shuf([...q.pairs]);
+  const li=shuf([...q.pairs]);
+  let h=mkHeader(q,total,'🔗 مطابقة','qma')+
+    '<div class="mc">'+
+    '<div class="mcol"><div class="mct">العمود الأول</div>';
+  ri.forEach(p=>{
+    h+='<div class="mi" id="mr_'+hid(p.r)+'" data-key="'+hid(p.r)+'" draggable="false" onclick="sR(\''+hid(p.r)+'\')">'+p.r+'</div>';
+  });
+  h+='</div><div class="mcol"><div class="mct">العمود الثاني</div>';
+  li.forEach(p=>{
+    h+='<div class="mi" id="ml_'+hid(p.l)+'" data-key="'+hid(p.l)+'" draggable="false" onclick="sL(\''+hid(p.l)+'\')">'+p.l+'</div>';
+  });
+  h+='</div></div>'+
+    '<div style="font-size:.76rem;color:var(--ts);text-align:center;margin-top:7px;">اضغط على عنصر من العمود الأول ثم اضغط المقابل له في الثاني</div>'+
+    '<div class="fm" id="fm"></div></div>';
+  document.getElementById('gc').innerHTML=h;
+  startT(90);
+}
+
+function sR(k){
+  const el=document.getElementById('mr_'+k);
+  if(!el||el.classList.contains('mat'))return;
+  document.querySelectorAll('[id^="mr_"]').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  G.sRK=k;
+  chkM();
+}
+
+function sL(k){
+  const el=document.getElementById('ml_'+k);
+  if(!el||el.classList.contains('mat'))return;
+  document.querySelectorAll('[id^="ml_"]').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  G.sLK=k;
+  chkM();
+}
+
+function chkM(){
+  if(!G.sRK||!G.sLK)return;
+  // إيجاد الزوج الصحيح
+  const pair=G.mps.find(p=>hid(p.r)===G.sRK&&hid(p.l)===G.sLK);
+  const re=document.getElementById('mr_'+G.sRK);
+  const le=document.getElementById('ml_'+G.sLK);
+  if(!re||!le){G.sRK=null;G.sLK=null;return;}
+  if(pair){
+    re.classList.remove('sel');re.classList.add('mat');
+    le.classList.remove('sel');le.classList.add('mat');
+    G.ma++;
+    showFP(true);
+    playS(880,.12,'sine');
+    if(G.ma===G.mps.length){
+      stopT();
+      setTimeout(()=>procAns(true,G.sqs[G.qi]),600);
+    }
+  } else {
+    re.classList.add('wm');le.classList.add('wm');
+    setTimeout(()=>{re.classList.remove('wm','sel');le.classList.remove('wm','sel');},500);
+    onWrong();
+    const fb=document.getElementById('fm');
+    if(fb){fb.className='fm sh wk';fb.textContent='❌ غير صحيح، حاول مجدداً';}
+  }
+  G.sRK=null;G.sLK=null;
+}
+
+/* ---- ترتيب بالأزرار ---- */
+function renderOQ(q,total){
+  const shuffled=shuf([...q.items]);
+  G.oi=shuffled.map(tx=>({tx,orig:q.items.indexOf(tx)}));
+  const h=mkHeader(q,total,'🔀 ترتيب','qo')+
+    '<div class="ol" id="ol"></div>'+
+    '<button class="btn bp" style="width:100%;margin-top:10px;" onclick="chkO()">✅ تحقق من الترتيب</button>'+
+    '<div class="fm" id="fm"></div></div>';
+  document.getElementById('gc').innerHTML=h;
+  rebuildOL();
+  startT(120);
+}
+
+function rebuildOL(){
+  const list=document.getElementById('ol');
+  if(!list)return;
+  list.innerHTML='';
+  G.oi.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='oi';
+    d.innerHTML='<span class="on">'+(i+1)+'</span>'+
+      '<span style="flex:1">'+item.tx+'</span>'+
+      '<div class="omv">'+
+      '<button class="mb" onclick="mvO('+i+',-1)"'+(i===0?' disabled':'')+'>▲</button>'+
+      '<button class="mb" onclick="mvO('+i+',1)"'+(i===G.oi.length-1?' disabled':'')+'>▼</button>'+
+      '</div>';
+    list.appendChild(d);
+  });
+}
+
+function mvO(i,dir){
+  const ni=i+dir;
+  if(ni<0||ni>=G.oi.length)return;
+  [G.oi[i],G.oi[ni]]=[G.oi[ni],G.oi[i]];
+  rebuildOL();
+}
+
+function chkO(){
+  const q=G.sqs[G.qi];
+  const uo=G.oi.map(x=>x.orig);
+  const ok=JSON.stringify(uo)===JSON.stringify(q.correct);
+  stopT();
+  if(!ok){
+    onWrong();
+    const fb=document.getElementById('fm');
+    if(fb){fb.className='fm sh wk';fb.textContent='❌ '+q.ex;}
+    // أظهر الترتيب الصحيح
+    setTimeout(()=>{
+      G.oi=q.correct.map(orig=>G.oi.find(x=>x.orig===orig)||{tx:q.items[orig],orig});
+      rebuildOL();
+      setTimeout(()=>nextQ(),2200);
+    },1000);
+  } else {
+    procAns(true,q);
+  }
+}
+
+/* =====================================================
+   معالجة الإجابات
+   ===================================================== */
+function ansMCQ(idx){
+  const q=G.sqs[G.qi];
+  stopT();
+  document.querySelectorAll('.ob').forEach(b=>b.disabled=true);
+  const ok=idx===q.cr;
+  document.getElementById('o'+idx).classList.add(ok?'ok':'no');
+  if(!ok)document.getElementById('o'+q.cr).classList.add('ok');
+  procAns(ok,q);
+}
+
+function ansTF(ans){
+  const q=G.sqs[G.qi];
+  stopT();
+  document.getElementById('tt').disabled=true;
+  document.getElementById('tf2').disabled=true;
+  const ok=ans===q.cr;
+  const el=document.getElementById(ans?'tt':'tf2');
+  if(el)el.style.boxShadow=ok?'var(--gg)':'0 0 18px #ff008888';
+  if(!ok){
+    const correct=document.getElementById(ans?'tf2':'tt');
+    if(correct)correct.style.boxShadow='var(--gg)';
+  }
+  procAns(ok,q);
+}
+
+function procAns(ok,q){
+  if(ok){
+    onCor(q);
+  } else {
+    onWrong();
+    const fb=document.getElementById('fm');
+    if(fb){fb.className='fm sh wk';fb.textContent='❌ '+q.ex;}
+    setTimeout(()=>nextQ(),2200);
+  }
+}
+
+function onCor(q){
+  G.cb=Math.min(G.cb+1,5);
+  G.cor++;
+  G.qd[G.qi]='c';
+  const pts=100+Math.floor((G.cb-1)*50);
+  G.sc+=pts;G.sxp+=pts;
+  document.getElementById('gsc2').textContent=G.sc;
+  document.getElementById('gcb').textContent=G.cb;
+  document.getElementById('g-cor').textContent=G.cor;
+  showFP(true);showEO(true);
+  const fb=document.getElementById('fm');
+  if(fb){fb.className='fm sh ck';fb.textContent='✅ '+q.ex;}
+  if(G.cb>=3){
+    const cd=document.getElementById('cd');
+    cd.textContent='🔥 Combo x'+G.cb+'!';
+    cd.classList.add('sh');
+    setTimeout(()=>cd.classList.remove('sh'),2000);
+  }
+  playS(880,.12,'sine');
+  setTimeout(()=>nextQ(),2000);
+}
+
+function onWrong(){
+  G.cb=1;
+  G.wr++;
+  G.qd[G.qi]='w';
+  G.hp=Math.max(0,G.hp-15);
+  document.getElementById('gcb').textContent='1';
+  document.getElementById('g-wr').textContent=G.wr;
+  updHP(G.hp);
+  showEO(false);
+  shakeScr();
+  playS(200,.07,'sawtooth');
+}
+
+function nextQ(){G.qi++;renderQ();}
+
+/* =====================================================
+   شرط الفشل: الخطأ >= الصحيح
+   ===================================================== */
+function checkFailCondition(){
+  // إذا كانت الإجابات الخاطئة أكثر من أو تساوي الصحيحة → فشل
+  return G.wr>0 && G.wr>=G.cor;
+}
+
+/* =====================================================
+   معركة الزعيم
+   ===================================================== */
+function showBoss(){
+  // تحقق من شرط الفشل قبل معركة الزعيم
+  if(checkFailCondition()){
+    showFailScreen();
+    return;
+  }
+  const raw=STAGES[G.sid];
+  document.getElementById('bbr').style.display='flex';
+  G.bhp=raw.boss.hp;
+  updBoss(raw.boss.hp);
+  document.getElementById('gc').innerHTML=
+    '<div class="bb">'+
+    '<div class="bt2">⚔️ معركة الزعيم: '+raw.boss.name+'!</div>'+
+    '<span class="bs" id="bsp">'+raw.boss.emoji+'</span>'+
+    '<div style="color:var(--ts);font-size:.8rem;margin-bottom:10px;">أجب على أسئلة المراجعة لإضعاف الزعيم!</div>'+
+    '<div id="bqa"></div>'+
+    '</div>';
+  // اختر أسئلة مراجعة (MCQ أو TF) من المرحلة
+  const validQs=G.sqs.filter(q=>q.t==='mcq'||q.t==='tf');
+  const bqs=shuf(validQs).slice(0,3);
+  G.bqs=bqs.map(q=>q.t==='mcq'?shufMCQ(q):{...q});
+  G.bqi=0;
+  showBQ();
+}
+
+function showBQ(){
+  if(G.bqi>=G.bqs.length){setTimeout(victory,700);return;}
+  const q=G.bqs[G.bqi];
+  const a=document.getElementById('bqa');
+  if(!a)return;
+  if(q.t==='mcq'){
+    a.innerHTML=
+      '<div style="background:var(--dp);border:1px solid #444;border-radius:13px;padding:16px;text-align:right;">'+
+      '<div style="font-size:.92rem;color:#fff;margin-bottom:12px;">'+q.tx+'</div>'+
+      '<div class="og">'+q.op.map((o,i)=>'<button class="ob" id="bo'+i+'" onclick="ansBQ('+i+')">'+o+'</button>').join('')+'</div>'+
+      '</div>';
+  } else {
+    a.innerHTML=
+      '<div style="background:var(--dp);border:1px solid #444;border-radius:13px;padding:16px;text-align:right;">'+
+      '<div style="font-size:.92rem;color:#fff;margin-bottom:12px;">'+q.tx+'</div>'+
+      '<div class="tfg">'+
+      '<button class="tfb tr" onclick="ansBTF(true)">✅ صحيح</button>'+
+      '<button class="tfb fl" onclick="ansBTF(false)">❌ خطأ</button>'+
+      '</div></div>';
+  }
+}
+
+function ansBQ(i){
+  const q=G.bqs[G.bqi];
+  document.querySelectorAll('[id^="bo"]').forEach(b=>b.disabled=true);
+  if(document.getElementById('bo'+i))
+    document.getElementById('bo'+i).classList.add(i===q.cr?'ok':'no');
+  hndBoss(i===q.cr);
+}
+
+function ansBTF(a){
+  hndBoss(a===G.bqs[G.bqi].cr);
+}
+
+function hndBoss(ok){
+  const raw=STAGES[G.sid];
+  if(ok){
+    const dm=Math.floor(raw.boss.hp/3);
+    G.bhp=Math.max(0,G.bhp-dm);
+    updBoss(G.bhp);
+    G.sc+=150;
+    document.getElementById('gsc2').textContent=G.sc;
+    const sp=document.getElementById('bsp');
+    if(sp){sp.classList.add('bh2');setTimeout(()=>sp.classList.remove('bh2'),300);}
+    showEO(true);playS(660,.12,'square');
+    G.cor++;
+    document.getElementById('g-cor').textContent=G.cor;
+  } else {
+    G.hp=Math.max(0,G.hp-20);
+    updHP(G.hp);
+    shakeScr();playS(200,.07,'sawtooth');
+    G.wr++;
+    document.getElementById('g-wr').textContent=G.wr;
+  }
+  G.bqi++;
+  if(G.bhp<=0){
+    setTimeout(victory,500);
+  } else if(G.bqi>=G.bqs.length){
+    setTimeout(victory,700);
+  } else {
+    setTimeout(showBQ,1500);
+  }
+}
+
+/* =====================================================
+   شاشة الفشل
+   ===================================================== */
+function showFailScreen(){
+  stopT();
+  document.getElementById('fail-cor').textContent=G.cor;
+  document.getElementById('fail-wr').textContent=G.wr;
+  document.getElementById('fail-msg').textContent=
+    'الإجابات الخاطئة ('+G.wr+') تجاوزت أو ساوت الصحيحة ('+G.cor+'). لا يمكنك التقدم. راجع أوراق عمل أ. عمار العوض وحاول مجدداً!';
+  show('sfail');
+}
+
+/* =====================================================
+   انتهاء المرحلة بنجاح
+   ===================================================== */
+function victory(){
+  stopT();
+  // تحقق أخير من شرط الفشل
+  if(checkFailCondition()){
+    showFailScreen();
+    return;
+  }
+  const elapsed=Math.floor((Date.now()-G.st)/1000);
+  const total=G.sqs.length;
+  const acc=total>0?Math.round((G.cor/(G.cor+G.wr))*100):0;
+  let s=1;if(acc>=70)s=2;if(acc>=90)s=3;
+  G.xp+=G.sxp;G.stars+=s;
+  if(G.wr===0)G.medals++;
+  const p=G.prog[G.sid];
+  p.c=true;p.s=Math.max(p.s,s);p.sc=Math.max(p.sc,G.sc);
+  const ni=G.sid+1;
+  if(ni<STAGES.length)G.prog[ni].u=true;
+  saveP();conf();
+  playCelebration();
+  showCelebrationBars();
+  document.getElementById('ri').textContent=s===3?'🏆':s===2?'🥈':'🥉';
+  const rtEl=document.getElementById('rt');
+  rtEl.textContent=s===3?'🌟 أداء مثالي!':s===2?'👏 أحسنت!':'✅ نجحت!';
+  rtEl.className='sct ok';
+  document.getElementById('rstar').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);
+  document.getElementById('rsc').textContent=G.sc;
+  document.getElementById('rtm').textContent='⏱️ الوقت: '+elapsed+' ثانية';
+  if(G.studentName){
+    const el=document.getElementById('result-student');
+    if(el)el.textContent='🎓 '+G.studentName;
+  }
+  document.getElementById('rcr').textContent=G.cor;
+  document.getElementById('rwr').textContent=G.wr;
+  document.getElementById('rxp').textContent=G.sxp;
+  document.getElementById('rac').textContent=acc+'%';
+  document.getElementById('nbtn').style.display=ni<STAGES.length?'inline-block':'none';
+  show('sres');
+}
+
+function nextStage(){
+  const n=G.sid+1;
+  if(n<STAGES.length)enterStage(n);
+  else showMap();
+}
+
+function retryStage(){enterStage(G.sid);}
+
+/* =====================================================
+   شاشة الإنجازات
+   ===================================================== */
+function showFinal(){
+  const done=G.prog.filter(p=>p.c).length;
+  const all=done===STAGES.length;
+  document.getElementById('fst').textContent=done;
+  document.getElementById('fsr').textContent=G.stars;
+  document.getElementById('fxp').textContent=G.xp;
+  document.getElementById('fmd').textContent=G.medals;
+  document.getElementById('ftl').textContent=all?'🎖️ أنت الآن حارس التوازن الحيوي!':(done+' / '+STAGES.length+' مراحل مكتملة');
+  document.getElementById('fmsg').textContent=all?'أتممت رحلتك داخل جسم الإنسان بنجاح! أنت الآن حارس التوازن الحيوي!':'واصل رحلتك وراجع أوراق عمل أ. عمار العوض لفتح كل المراحل!';
+  document.getElementById('fi').textContent=all?'🏆':'⚔️';
+  const m=[];
+  if(G.medals>0)for(let i=0;i<Math.min(G.medals,5);i++)m.push('🏅');
+  if(G.stars>=10)m.push('💎');
+  if(all)m.push('👑');
+  document.getElementById('fmed').textContent=m.join('');
+  if(all)conf();
+  show('sf');
+}
+
+/* =====================================================
+   المؤقت
+   ===================================================== */
+function startT(s){
+  stopT();
+  G.tv=s;
+  const el=document.getElementById('gtm');
+  if(el)el.textContent=s;
+  G.ti=setInterval(()=>{
+    G.tv--;
+    if(el){el.textContent=G.tv;el.classList.toggle('w',G.tv<=10);}
+    if(G.tv<=0){stopT();timeO();}
+  },1000);
+}
+
+function stopT(){
+  if(G.ti){clearInterval(G.ti);G.ti=null;}
+  const el=document.getElementById('gtm');
+  if(el)el.classList.remove('w');
+}
+
+function timeO(){
+  const q=G.sqs[G.qi];
+  if(!q)return;
+  onWrong();
+  const fb=document.getElementById('fm');
+  if(fb){fb.className='fm sh wk';fb.textContent='⏱️ انتهى الوقت! '+q.ex;}
+  setTimeout(()=>nextQ(),2200);
+}
+
+/* =====================================================
+   التأثيرات البصرية
+   ===================================================== */
+function updHP(v){
+  const b=document.getElementById('bh'),t=document.getElementById('bhv');
+  if(b)b.style.width=v+'%';if(t)t.textContent=v;
+}
+
+function updBoss(v){
+  const raw=STAGES[G.sid];
+  const pct=(v/raw.boss.hp)*100;
+  const b=document.getElementById('bb2'),t=document.getElementById('bbv');
+  if(b)b.style.width=pct+'%';if(t)t.textContent=v;
+}
+
+function showEO(ok){
+  const el=document.getElementById('eo');
+  el.className='eo '+(ok?'ce2':'we');
+  el.textContent=ok?'✨':'💥';
+  el.style.display='flex';
+  setTimeout(()=>{el.style.display='none';el.className='eo';},ok?800:600);
+}
+
+function showFP(ok){
+  const el=document.createElement('div');
+  el.className='fp';
+  el.style.cssText='color:'+(ok?'var(--ng)':'var(--nk)')+';top:40%;left:50%;transform:translate(-50%,-50%);';
+  el.textContent=ok?('+'+((100+(G.cb-1)*50))+(G.cb>1?' 🔥x'+G.cb:'')):'−15 ❤️';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1200);
+}
+
+function shakeScr(){
+  document.body.classList.add('shk');
+  setTimeout(()=>document.body.classList.remove('shk'),400);
+}
+
+function conf(){
+  const cl=['#00f5ff','#bf00ff','#00ff88','#ffd700','#ff0088'];
+  for(let i=0;i<50;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='cp';
+      p.style.cssText='left:'+Math.random()*100+'%;top:-10px;width:'+(Math.random()*8+4)+'px;height:'+(Math.random()*8+4)+'px;background:'+cl[Math.floor(Math.random()*cl.length)]+';animation-duration:'+(Math.random()*2+2)+'s;';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),4000);
+    },i*60);
+  }
+}
+
+/* =====================================================
+   الصوت
+   ===================================================== */
+let ac;
+function playS(f,v,t){
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=t;o.frequency.value=f;
+    g.gain.setValueAtTime(v,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);
+    o.start(ac.currentTime);o.stop(ac.currentTime+.3);
+  }catch(e){}
+}
+
+/* =====================================================
+   مؤثرات صوتية متقدمة
+   ===================================================== */
+
+// مؤثر صوتي عند دخول المرحلة
+function playStageEntry(){
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    const notes=[523,659,784,1047]; // C E G C
+    notes.forEach((freq,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sine';o.frequency.value=freq;
+      const t=ac.currentTime+i*0.15;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.18,t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+      o.start(t);o.stop(t+0.4);
+    });
+  }catch(e){}
+}
+
+// مؤثر احتفالي للنتيجة النهائية
+function playCelebration(){
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    const melody=[523,587,659,698,784,880,988,1047];
+    melody.forEach((freq,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='triangle';o.frequency.value=freq;
+      const t=ac.currentTime+i*0.12;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.15,t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+      o.start(t);o.stop(t+0.35);
+    });
+    // إضافة نغمة ختامية
+    setTimeout(()=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sine';o.frequency.value=1047;
+      g.gain.setValueAtTime(0.2,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.8);
+      o.start(ac.currentTime);o.stop(ac.currentTime+0.8);
+    },980);
+  }catch(e){}
+}
+
+// أشرطة احتفالية رأسية
+function showCelebrationBars(){
+  const colors=['#00f5ff','#bf00ff','#00ff88','#ffd700','#ff0088','#ff6600'];
+  for(let i=0;i<12;i++){
+    const bar=document.createElement('div');
+    const h=Math.random()*60+20;
+    bar.style.cssText=
+      'position:fixed;bottom:0;left:'+(i*(100/12))+'%;width:'+(100/12-1)+'%;'+
+      'height:0;background:linear-gradient(to top,'+colors[i%colors.length]+',transparent);'+
+      'z-index:9998;pointer-events:none;transition:height 0.5s ease;opacity:0.7;border-radius:4px 4px 0 0;';
+    document.body.appendChild(bar);
+    setTimeout(()=>{bar.style.height=h+'vh';},100);
+    setTimeout(()=>{bar.style.height='0';},1800);
+    setTimeout(()=>bar.remove(),2400);
+  }
+}
+
+/* =====================================================
+   الحفظ والتحميل
+   ===================================================== */
+function saveP(){
+  try{
+    localStorage.setItem('awadgame_v3',JSON.stringify({
+      xp:G.xp,stars:G.stars,medals:G.medals,
+      prog:G.prog,char:G.char
+    }));
+  }catch(e){}
+}
+
+function loadP(){
+  try{
+    const s=localStorage.getItem('awadgame_v3');
+    if(s){
+      const d=JSON.parse(s);
+      G.xp=d.xp||0;G.stars=d.stars||0;G.medals=d.medals||0;
+      if(d.prog)G.prog=d.prog;
+      if(d.char)G.char=d.char;
+    }
+  }catch(e){}
+}
+
+function resetGame(){
+  localStorage.removeItem('awadgame_v3');
+  G.xp=0;G.stars=0;G.medals=0;
+  G.prog=Array(8).fill(null).map(()=>({u:false,c:false,s:0,sc:0}));
+  G.prog[0].u=true;
+  show('si');
+}
+</script>
+</body>
+</html>
